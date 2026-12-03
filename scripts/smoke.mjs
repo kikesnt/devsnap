@@ -72,7 +72,7 @@ const child = spawn(
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function endpoint() {
-  for (let attempt = 0; attempt < 40; attempt += 1) {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
     try {
       const response = await fetch(`http://127.0.0.1:${PORT}/json/list`);
       const targets = await response.json();

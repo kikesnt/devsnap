@@ -2415,3 +2415,37 @@ select {
   font-size: 0.76rem;
   color: var(--text-faint);
 }
+
+
+/* ---------- Language Switcher (EN | ES) ---------- */
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  flex-shrink: 0;
+}
+
+.lang-switch a {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 7px;
+  border-radius: 5px;
+  color: var(--text-muted);
+  text-decoration: none;
+  line-height: 1;
+}
+
+.lang-switch a:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.lang-switch a.is-active {
+  background: var(--accent);
+  color: var(--on-accent);
+}

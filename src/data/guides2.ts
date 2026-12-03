@@ -628,4 +628,214 @@ db.raw("SELECT * FROM t WHERE id = ?", [id])  // parameterised`,
     ],
     relatedTools: ['sql-formatter', 'regex-tester', 'json-formatter', 'curl-converter'],
   },
+
+  {
+    slug: 'fix-expected-double-quoted-property-name-json',
+    title: 'Fix "Expected double-quoted property name" JSON',
+    description:
+      'Why JSON.parse throws "Expected double-quoted property name in JSON" and how to fix trailing commas, unquoted keys and single quotes fast.',
+    h1: 'How to fix "Expected double-quoted property name in JSON"',
+    lede: 'V8 and Chrome throw "Expected double-quoted property name in JSON" in two different situations: an unquoted or single-quoted key, or a trailing comma right before a closing brace.',
+    readingTime: '4 min read',
+    updated: '2026-12-03',
+    sections: [
+      {
+        heading: 'The #1 surprise cause: a trailing comma',
+        paragraphs: [
+          'Most developers read "Expected double-quoted property name" and look for an unquoted key, when the real culprit is a comma after the last property in an object. Because the parser sees a comma, it expects another `"key"` next — and crashes when it hits `}` instead.',
+        ],
+        code: `// Throws: Expected double-quoted property name in JSON
+{
+  "env": "production",
+  "debug": false,
+}`,
+      },
+      {
+        heading: 'JavaScript object literals and Python dicts',
+        paragraphs: [
+          'Copying a snippet from a TypeScript file, console log, or Python dictionary leaves keys unquoted (`{ id: 1 }`) or wrapped in single quotes (`{\'id\': 1}`). Strict RFC 8259 JSON requires double quotes around every property name and string value.',
+        ],
+        code: `// Invalid JSON (JS / Python)
+{ id: 1, 'status': 'ok' }
+
+// Valid JSON
+{ "id": 1, "status": "ok" }`,
+      },
+      {
+        heading: 'How to fix large payloads automatically',
+        paragraphs: [
+          'When the broken payload is 2,000 lines long, fixing quotes and commas by hand wastes time. Paste it into the local JSON Repair tool to strip trailing commas, quote keys and convert single quotes in one click without uploading the data.',
+        ],
+      },
+    ],
+    takeaways: [
+      'Check for a trailing comma immediately before `}` — it triggers this exact error in V8.',
+      'Replace single quotes and unquoted keys with standard double quotes.',
+      'Use a client-side JSON repair tool when the payload contains sensitive API data.',
+    ],
+    relatedTools: ['json-repair', 'json-formatter', 'json-schema-validator'],
+  },
+
+  {
+    slug: 'fix-unexpected-end-of-json-input',
+    title: 'Fix "Unexpected end of JSON input" Errors',
+    description:
+      'Solve SyntaxError: Unexpected end of JSON input in fetch(), Node.js APIs and truncated LLM responses. Practical causes and instant fixes.',
+    h1: 'How to fix "SyntaxError: Unexpected end of JSON input"',
+    lede: 'This error means JSON.parse() received either an empty string (HTTP 204 or failed fetch) or a JSON document that was cut off mid-stream before the closing brace.',
+    readingTime: '5 min read',
+    updated: '2026-12-03',
+    sections: [
+      {
+        heading: 'Calling response.json() on an empty HTTP body',
+        paragraphs: [
+          'A `204 No Content` response, a `304 Not Modified`, or a `502` from a proxy often returns zero bytes. Calling `await res.json()` unconditionally passes `""` into `JSON.parse()` and throws `Unexpected end of JSON input`.',
+        ],
+        code: `const text = await res.text();
+if (!text) return null;
+const data = JSON.parse(text);`,
+      },
+      {
+        heading: 'Truncated LLM outputs and log lines',
+        paragraphs: [
+          'When an LLM hits `max_tokens` or a logger clips lines at 4 KB, the JSON stops mid-string or mid-array. You can recover the valid prefix automatically with a JSON repair tool that closes open strings, arrays and objects.',
+        ],
+      },
+      {
+        heading: 'CORS opaque responses in the browser',
+        paragraphs: [
+          'Using `mode: "no-cors"` in `fetch()` returns an opaque response whose body is unreadable (`""`). Remove `no-cors` and configure proper `Access-Control-Allow-Origin` headers on the API instead.',
+        ],
+      },
+    ],
+    takeaways: [
+      'Guard `res.json()` against HTTP 204 and empty response bodies.',
+      'Inspect the raw response text and status code before assuming the JSON syntax is wrong.',
+      'For clipped logs or LLM outputs, use JSON Repair to close truncated brackets locally.',
+    ],
+    relatedTools: ['json-repair', 'json-formatter', 'curl-converter'],
+  },
+
+  {
+    slug: 'docker-compose-version-is-obsolete',
+    title: 'Docker Compose "version is obsolete" Warning',
+    description:
+      'Why Docker Compose v2 prints "the attribute version is obsolete" and how to migrate old docker-compose.yml files and docker run commands cleanly.',
+    h1: 'Fixing the Docker Compose "version is obsolete" warning',
+    lede: 'Recent versions of Docker Compose v2 print a yellow warning whenever your YAML starts with `version: "3.8"`. The fix is a one-line deletion, plus a quick check for legacy v2 syntax.',
+    readingTime: '4 min read',
+    updated: '2026-12-03',
+    sections: [
+      {
+        heading: 'Why Docker deprecated the top-level version key',
+        paragraphs: [
+          'Docker merged Compose v2 and v3 into the unified Compose Specification. Modern `docker compose` ignores the `version:` field completely and warns you so it can be removed from repositories.',
+        ],
+        code: `# Before (triggers warning)
+version: "3.8"
+services:
+  db:
+    image: postgres:16-alpine
+
+# After (clean Compose Spec)
+services:
+  db:
+    image: postgres:16-alpine`,
+      },
+      {
+        heading: 'Converting docker run commands without legacy boilerplate',
+        paragraphs: [
+          'Many online converters still emit `version: "3.3"` at the top of generated files. Our client-side docker run to Compose converter outputs clean Compose Spec YAML directly, keeping ports, volumes, networks and env vars intact.',
+        ],
+      },
+    ],
+    takeaways: [
+      'Delete the top-level `version:` line from `docker-compose.yml` for Docker Compose v2+.',
+      'Your `services:`, `volumes:` and `networks:` blocks work unchanged without it.',
+      'Use `docker compose config` to validate the final merged file before deploying.',
+    ],
+    relatedTools: ['docker-to-compose', 'yaml-to-json', 'dotenv-editor'],
+  },
+
+  {
+    slug: 'json-to-zod-and-typescript-types',
+    title: 'Generate TypeScript & Zod Schemas from JSON',
+    description:
+      'How to turn real API JSON payloads into TypeScript interfaces and runtime Zod schemas in seconds, and which edge cases to tighten manually.',
+    h1: 'From raw API JSON to TypeScript interfaces and Zod schemas',
+    lede: 'Typing a third-party webhook or legacy API by hand is tedious and error-prone. Generating the baseline from a real JSON sample gets you 90% there in ten seconds.',
+    readingTime: '5 min read',
+    updated: '2026-12-03',
+    sections: [
+      {
+        heading: 'Interfaces vs Zod schemas at the API boundary',
+        paragraphs: [
+          'TypeScript interfaces vanish at runtime. If an upstream API suddenly returns `null` for a field you typed as `string`, your app crashes downstream. Using `z.object(...)` validates the payload at the boundary and gives you the TypeScript type via `z.infer`.',
+        ],
+        code: `import { z } from 'zod';
+
+export const OrderSchema = z.object({
+  id: z.string(),
+  totalCents: z.number().int(),
+  note: z.string().nullable().optional(),
+});
+
+export type Order = z.infer<typeof OrderSchema>;`,
+      },
+      {
+        heading: 'Three things to check after auto-generating types',
+        paragraphs: [
+          'An inferred schema only reflects the fields present in one sample. Always review nullable fields, enum string literals (like `"paid" | "refunded"`), and integer-vs-float numbers.',
+        ],
+        list: [
+          'Add `.optional()` or `.nullable()` to fields that may be omitted.',
+          'Narrow status strings from `z.string()` to `z.enum([...])`.',
+          'Check empty arrays — replace `unknown[]` with the real item type.',
+        ],
+      },
+    ],
+    takeaways: [
+      'Use Zod at untrusted API boundaries and derive TypeScript types with `z.infer`.',
+      'Always paste sensitive production payloads into a client-side generator, never a hosted server.',
+      'Refine optionality and enums after generating the initial structure.',
+    ],
+    relatedTools: ['json-to-types', 'json-schema-validator', 'json-schema-generator'],
+  },
+
+  {
+    slug: 'sign-local-hs256-jwt-for-testing',
+    title: 'Create a Local HS256 JWT for API Testing',
+    description:
+      'How to mint and sign HS256/HS384/HS512 test JWTs locally in the browser with Web Crypto without leaking your signing secret.',
+    h1: 'How to generate and sign test JWTs locally with HS256',
+    lede: 'When testing auth middleware locally or reproducing an expired-token bug, you need a properly signed JWT with custom claims — without pasting your HMAC secret into a third-party backend.',
+    readingTime: '4 min read',
+    updated: '2026-12-03',
+    sections: [
+      {
+        heading: 'The claims your API middleware actually checks',
+        paragraphs: [
+          'Most verification libraries check the HMAC signature first, then validate `exp` (expiration), `nbf` (not before) and optionally `iss` / `aud`. All JWT timestamps are Unix seconds, not milliseconds.',
+        ],
+        code: `{
+  "sub": "usr_12345",
+  "role": "admin",
+  "iat": 1764789600,
+  "exp": 1764793200
+}`,
+      },
+      {
+        heading: 'Signing safely in the browser with Web Crypto',
+        paragraphs: [
+          'Browsers ship native HMAC signing via `window.crypto.subtle`. Our JWT Generator signs HS256, HS384 and HS512 tokens completely offline, and you can inspect the resulting token immediately in the JWT Decoder.',
+        ],
+      },
+    ],
+    takeaways: [
+      'JWT `iat` and `exp` claims use Unix timestamps in seconds (10 digits), not milliseconds.',
+      'Never paste staging or production HMAC secrets into server-side JWT tools.',
+      'Remember that JWS signing proves integrity, not secrecy — payload claims are readable by anyone.',
+    ],
+    relatedTools: ['jwt-generator', 'jwt-decoder', 'timestamp-converter', 'hash-generator'],
+  },
 ];
