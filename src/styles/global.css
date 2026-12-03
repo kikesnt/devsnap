@@ -2398,3 +2398,20 @@ select {
   background: var(--surface);
   color: var(--text-muted);
 }
+
+
+/* ---------- Private Shareable #hash Row ---------- */
+
+.share-hash-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.share-hash-note {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-faint);
+}

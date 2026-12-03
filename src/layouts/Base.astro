@@ -12,6 +12,9 @@ interface Props {
   ogImage?: string;
   ogType?: 'website' | 'article';
   noIndex?: boolean;
+  lang?: string;
+  locale?: string;
+  alternates?: Array<{ hreflang: string; href: string }>;
   /**
    * Extra JSON-LD nodes injected by the page. Accepts a single node or an
    * array; a single node is wrapped so the head renderer has one shape to
@@ -29,6 +32,9 @@ const {
   ogImage = '/og/default.png',
   ogType = 'website',
   noIndex = false,
+  lang = SITE.lang,
+  locale = SITE.locale,
+  alternates = [],
   schemas = [],
   hideAds = false,
 } = Astro.props;
@@ -72,7 +78,7 @@ gtag('consent', 'default', {
 ---
 
 <!doctype html>
-<html lang={SITE.lang}>
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -83,6 +89,9 @@ gtag('consent', 'default', {
     ) : (
       <link rel="canonical" href={canonical} />
     )}
+    {alternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
     <meta name="theme-color" content={SITE.themeColor} />
 
     <!--
@@ -103,7 +112,7 @@ gtag('consent', 'default', {
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={ogImageAlt} />
-    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:locale" content={locale} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
@@ -228,5 +237,12 @@ gtag('consent', 'default', {
     </main>
     <Footer hideAds={hideAds} />
     <CookieConsent />
+    <script is:inline>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
   </body>
 </html>

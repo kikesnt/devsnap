@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolIcon from '../../components/ToolIcon.astro';
+import { SITE } from '../../config';
+import { tools } from '../../data/tools';
+import { esTools } from '../../data/es-tools';
+import { truncate } from '../../lib/format';
+
+const esToolCards = esTools
+  .map((es) => {
+    const base = tools.find((t) => t.slug === es.slug);
+    return base ? { ...es, icon: base.icon } : null;
+  })
+  .filter((x): x is NonNullable<typeof x> => x !== null);
+
+const alternates = [
+  { hreflang: 'es', href: `${SITE.domain}/es/` },
+  { hreflang: 'en', href: `${SITE.domain}/` },
+  { hreflang: 'x-default', href: `${SITE.domain}/` },
+];
+
+const listSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Herramientas para desarrolladores en español',
+  numberOfItems: esToolCards.length,
+  itemListElement: esToolCards.map((tool, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: tool.name,
+    url: `${SITE.domain}/es/herramientas/${tool.slug}/`,
+  })),
+};
+---
+
+<Base
+  title="Herramientas Dev Gratis 100% en tu Navegador"
+  description="Herramientas gratuitas para desarrolladores en español: formatea y repara JSON, convierte cURL, genera tipos TypeScript/Zod, docker-compose, JWT y cron sin subir datos."
+  canonicalPath="/es/"
+  lang="es"
+  locale="es_ES"
+  alternates={alternates}
+  schemas={listSchema}
+>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-badge">
+        <span class="hero-badge-dot" aria-hidden="true"></span>
+        <span>100% en tu navegador · 0 bytes subidos · Sin registro</span>
+      </div>
+      <h1>La caja de herramientas dev que nunca ve tu código.</h1>
+      <p class="lede">
+        Utilidades rápidas para formatear y reparar JSON, convertir cURL a código,
+        pasar <code>docker run</code> a <code>docker-compose.yml</code>, generar tipos
+        TypeScript/Zod y depurar JWTs o expresiones Cron. Todo se ejecuta en local.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/es/herramientas/json-repair/">Reparar JSON roto</a>
+        <a class="btn btn-secondary" href="/tools/">Ver las {tools.length} herramientas (EN)</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Herramientas principales en español</h2>
+        <p>Sin cuentas, sin límites y sin enviar tus credenciales ni payloads a ningún servidor.</p>
+      </div>
+      <div class="card-grid">
+        {
+          esToolCards.map((tool) => (
+            <a class="tool-card" href={`/es/herramientas/${tool.slug}/`}>
+              <span class="tc-name">
+                <span class="tc-glyph" aria-hidden="true"><ToolIcon name={tool.icon} size={17} /></span>
+                {tool.name}
+              </span>
+              <span class="tc-desc">{truncate(tool.description, 94)}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="callout callout-green">
+        <span class="callout-title">¿Por qué todo corre en tu navegador?</span>
+        <p>
+          Pegar un token JWT, un archivo <code>.env</code> o una respuesta de producción en un
+          servidor de terceros es un riesgo innecesario. En DevSnap cada algoritmo se ejecuta
+          en JavaScript local y Web Crypto dentro de tu propia pestaña — incluso sin conexión.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

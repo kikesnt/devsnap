@@ -100,27 +100,27 @@ function buildSvg({ title, kicker, accent }: OgEntry): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b1020"/>
-      <stop offset="100%" stop-color="#171a35"/>
+      <stop offset="0%" stop-color="#09090b"/>
+      <stop offset="100%" stop-color="#141419"/>
     </linearGradient>
     <linearGradient id="accentbar" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="${accent}"/>
-      <stop offset="100%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
     </linearGradient>
   </defs>
   <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bg)"/>
-  <circle cx="1080" cy="120" r="260" fill="${accent}" opacity="0.10"/>
-  <circle cx="120" cy="560" r="220" fill="#0ea5e9" opacity="0.08"/>
+  <circle cx="1080" cy="120" r="260" fill="${accent}" opacity="0.12"/>
+  <circle cx="120" cy="560" r="220" fill="#14b8a6" opacity="0.09"/>
   <rect x="0" y="0" width="${WIDTH}" height="8" fill="url(#accentbar)"/>
   <g transform="translate(80, 92)">
     <rect width="44" height="44" rx="11" fill="${accent}"/>
-    <text x="22" y="30" text-anchor="middle" font-family="Menlo, monospace" font-size="19" font-weight="700" fill="#ffffff">DS</text>
-    <text x="62" y="30" font-family="Helvetica, Arial, sans-serif" font-size="24" font-weight="600" fill="#c7d2fe">${escapeXml(kicker)}</text>
+    <text x="22" y="30" text-anchor="middle" font-family="Menlo, monospace" font-size="19" font-weight="700" fill="#052e16">DS</text>
+    <text x="62" y="30" font-family="Helvetica, Arial, sans-serif" font-size="24" font-weight="600" fill="#a7f3d0">${escapeXml(kicker)}</text>
   </g>
   ${text}
   <g transform="translate(80, 546)">
     <rect width="6" height="34" rx="3" fill="${accent}"/>
-    <text x="22" y="26" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#9aa4bd">Runs entirely in your browser — nothing is uploaded</text>
+    <text x="22" y="26" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#a1a1aa">Runs entirely in your browser — 0 bytes uploaded</text>
   </g>
 </svg>`;
 }
@@ -131,13 +131,13 @@ export function ogImages(): AstroIntegration {
       slug: tool.slug,
       title: tool.h1,
       kicker: tool.name,
-      accent: '#4f46e5',
+      accent: '#10b981',
     })),
     ...guides.map((guide) => ({
       slug: `guides/${guide.slug}`,
       title: guide.title,
       kicker: 'Guide',
-      accent: '#0ea5e9',
+      accent: '#14b8a6',
     })),
     {
       slug: 'benchmarks',

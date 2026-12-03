@@ -590,4 +590,293 @@ export const extraTools: ToolDef[] = [
     related: ['dotenv-editor', 'case-converter', 'regex-tester', 'json-formatter'],
     updated: '2026-10-16',
   },
+  {
+    slug: 'json-to-types',
+    name: 'JSON to TypeScript, Zod & Go',
+    glyph: 'TS',
+    icon: 'braces',
+    category: 'Format & Validate',
+    title: 'JSON to TypeScript, Zod, Go & Pydantic Online',
+    description:
+      'Generate TypeScript interfaces, Zod schemas, Go structs, and Python Pydantic v2 models from any JSON payload directly in your browser.',
+    h1: 'Convert JSON into TypeScript, Zod, Go structs or Pydantic models',
+    lede: 'Paste an API response and get clean, idiomatic types in TypeScript, Zod, Go or Python Pydantic v2 immediately. Everything is inferred locally so production payloads never leave your machine.',
+    keywords: [
+      'json to typescript',
+      'json to zod',
+      'json to go struct',
+      'json to pydantic',
+      'generate typescript interface from json',
+      'json type generator online',
+    ],
+    layout: ['facts', 'tool', 'steps', 'cases', 'notes', 'faq', 'why', 'related'],
+    facts: [
+      { label: 'Targets', value: 'TS, Zod, Go, Pydantic' },
+      { label: 'Nested objects', value: 'Extracted cleanly' },
+      { label: 'Uploads', value: 'None' },
+    ],
+    steps: [
+      {
+        title: 'Paste a representative JSON payload',
+        body: 'Drop a real response body from your network inspector or API docs into the input box. Nested objects and arrays are handled recursively.',
+      },
+      {
+        title: 'Pick your target language and root name',
+        body: 'Switch between TypeScript interfaces, Zod runtime schemas, Go structs with json tags, and Python Pydantic v2 BaseModel classes.',
+      },
+      {
+        title: 'Copy and refine',
+        body: 'Copy the generated definitions straight into your codebase, then tighten optional fields or enums where your API contract allows variants.',
+      },
+    ],
+    cases: [
+      {
+        title: 'Typing a third-party webhook in 10 seconds',
+        body: 'Webhook providers document examples in JSON but rarely ship official schemas. Generating a Zod schema gives you both static TypeScript types and runtime validation in one step.',
+      },
+      {
+        title: 'Building Go API clients without manual struct tags',
+        body: 'Writing `json:"snake_case"` tags by hand for 30 fields is error-prone. The Go generator converts keys to exported PascalCase fields and attaches exact json tags automatically.',
+      },
+      {
+        title: 'Creating FastAPI / Pydantic v2 request models',
+        body: 'The Pydantic generator converts camelCase JSON keys to Python snake_case attributes and adds `Field(alias=...)` automatically so incoming JSON parses cleanly.',
+      },
+    ],
+    notes: [
+      {
+        title: 'One sample cannot prove optionality',
+        body: 'A single JSON sample only shows what was present in that response. If a field can be omitted or null in other responses, mark it optional after copying the generated code.',
+      },
+      {
+        title: 'Integers versus floats',
+        body: 'In Go and Pydantic, whole numbers like 42 infer `int64` or `int` while decimals like 49.5 infer `float64` or `float`. Check monetary or metric fields that might sometimes arrive as whole numbers.',
+      },
+    ],
+    why: {
+      title: 'Why infer types locally instead of using a hosted converter',
+      body: 'Real API responses contain customer emails, order totals, internal identifiers and authentication metadata. Running the type inference inside your browser tab lets you paste production payloads safely with zero network calls.',
+      points: [
+        'Supports four major typed ecosystems from a single JSON sample.',
+        'Generates idiomatic naming conventions: camelCase, PascalCase, json tags and Pydantic Field aliases.',
+        'Works offline once loaded and leaves zero trace on any external server.',
+      ],
+    },
+    faq: [
+      {
+        q: 'Does this send my JSON payload to a server?',
+        a: 'No. Type inference runs entirely in JavaScript inside your browser tab. Open DevTools Network to confirm zero outbound requests.',
+      },
+      {
+        q: 'What is the difference between TypeScript interfaces and Zod output?',
+        a: 'TypeScript interfaces exist only at compile time, whereas Zod schemas validate untrusted JSON at runtime and also export the inferred TypeScript type via z.infer.',
+      },
+      {
+        q: 'How are nested JSON objects named?',
+        a: 'Each nested object is extracted into its own named interface, struct or class derived from its parent property key, with numeric suffixes added only if two shapes collide.',
+      },
+      {
+        q: 'Does the Pydantic output work with Pydantic v2?',
+        a: 'Yes. It uses modern Python 3.10+ type annotations like list[...] and Any | None alongside BaseModel and Field(alias=...) for camelCase JSON keys.',
+      },
+      {
+        q: 'How are empty arrays handled?',
+        a: 'An empty array has no elements to inspect, so it safely falls back to unknown[] in TypeScript, z.array(z.unknown()) in Zod, []any in Go, and list[Any] in Python.',
+      },
+    ],
+    related: ['json-schema-generator', 'json-formatter', 'json-repair', 'json-schema-validator'],
+    updated: '2026-12-03',
+  },
+  {
+    slug: 'docker-to-compose',
+    name: 'docker run → Compose',
+    glyph: 'DC',
+    icon: 'terminal',
+    category: 'Developer Utilities',
+    title: 'Convert docker run to docker-compose.yml Online',
+    description:
+      'Convert any docker run command into a clean docker-compose.yml file locally in your browser. Preserves ports, volumes, env vars and restart policies.',
+    h1: 'Convert docker run commands to docker-compose.yml in your browser',
+    lede: 'Paste a multi-line `docker run` command from documentation or your shell history and get a clean, version-controllable `docker-compose.yml` file. Environment variables and passwords never leave your machine.',
+    keywords: [
+      'docker run to docker compose',
+      'convert docker run to compose',
+      'docker compose generator',
+      'composerize online',
+      'docker run to yaml',
+    ],
+    layout: ['facts', 'tool', 'steps', 'cases', 'notes', 'faq', 'why', 'related'],
+    facts: [
+      { label: 'Output', value: 'Compose Spec YAML' },
+      { label: 'Flags parsed', value: 'Ports, env, volumes, net' },
+      { label: 'Uploads', value: 'None' },
+    ],
+    steps: [
+      {
+        title: 'Paste your docker run command',
+        body: 'Both single-line commands and multi-line commands split with trailing backslashes are supported, including quoted environment values.',
+      },
+      {
+        title: 'Review the generated YAML',
+        body: 'The converter maps `-p`, `-v`, `-e`, `--env-file`, `--name`, `--restart`, `--network`, `-w`, `-u`, `--entrypoint`, labels and trailing container arguments into Compose keys.',
+      },
+      {
+        title: 'Save as docker-compose.yml',
+        body: 'Copy the YAML into your repository and run `docker compose up -d` to reproduce the container reliably across machines.',
+      },
+    ],
+    cases: [
+      {
+        title: 'Turning README one-liners into reproducible dev stacks',
+        body: 'Database and queue projects often document a 10-flag `docker run` command. Converting it to Compose lets your team commit the setup and start it with one command.',
+      },
+      {
+        title: 'Migrating legacy shell scripts on staging servers',
+        body: 'Replacing ad-hoc bash deployment scripts with a Compose file makes port bindings, mounted volumes and restart policies immediately readable in code review.',
+      },
+      {
+        title: 'Safely converting commands that include database passwords',
+        body: 'Real `docker run` commands frequently include `-e POSTGRES_PASSWORD=...` or API tokens. Running the parser locally avoids leaking those secrets to a hosted converter.',
+      },
+    ],
+    notes: [
+      {
+        title: 'No deprecated version key',
+        body: 'Modern Docker Compose (Compose Spec) deprecates the top-level `version: "3.8"` field and prints a warning when it is present. The output omits it cleanly.',
+      },
+      {
+        title: 'External networks',
+        body: 'When your command includes `--network mynet`, the generated file declares `mynet` under top-level `networks` with `external: true` so Compose attaches to your existing network.',
+      },
+    ],
+    why: {
+      title: 'Why convert docker run commands locally',
+      body: 'Container launch commands almost always embed credentials, internal registry paths, or host directory structures. Parsing them client-side gives you instant YAML output without transmitting infrastructure details.',
+      points: [
+        'Handles backslash line continuations and single/double-quoted arguments.',
+        'Flags any unsupported CLI options explicitly instead of silently dropping them.',
+        'Zero uploads, zero telemetry, works offline.',
+      ],
+    },
+    faq: [
+      {
+        q: 'Does it support multi-line docker run commands with backslashes?',
+        a: 'Yes. Line continuations using trailing backslashes are normalised automatically before tokenising flags and arguments.',
+      },
+      {
+        q: 'Why is there no version field at the top of the YAML?',
+        a: 'Docker Compose v2 and the Compose Specification ignore the top-level version attribute and emit a deprecation warning if it is included.',
+      },
+      {
+        q: 'Are my environment variables sent to a server?',
+        a: 'Never. The tokeniser and YAML builder run 100% in your browser.',
+      },
+      {
+        q: 'What happens to flags that Compose does not need, like -d or --rm?',
+        a: 'Flags like -d (detached) and --rm are runtime CLI behaviours rather than Compose service properties, so they are omitted cleanly.',
+      },
+      {
+        q: 'Can I convert commands with trailing arguments after the image name?',
+        a: 'Yes. Everything after the image name is preserved in the Compose `command:` field.',
+      },
+    ],
+    related: ['dotenv-editor', 'yaml-to-json', 'curl-converter', 'gitignore-generator'],
+    updated: '2026-12-03',
+  },
+  {
+    slug: 'jwt-generator',
+    name: 'JWT Generator & Signer',
+    glyph: 'JT',
+    icon: 'hash',
+    category: 'Encode & Hash',
+    title: 'JWT Generator & Signer — Create HS256 Tokens',
+    description:
+      'Generate and sign JSON Web Tokens (HS256, HS384, HS512) locally in your browser using the Web Crypto API. Your signing secret never leaves your device.',
+    h1: 'Generate and sign JSON Web Tokens locally with Web Crypto',
+    lede: 'Build custom test JWTs signed with HS256, HS384 or HS512 directly in your browser. Signatures are computed with the native Web Crypto API so your HMAC secret is never transmitted.',
+    keywords: [
+      'jwt generator',
+      'jwt signer online',
+      'create jwt token',
+      'hs256 jwt generator',
+      'sign json web token locally',
+    ],
+    layout: ['facts', 'tool', 'steps', 'cases', 'notes', 'faq', 'why', 'related'],
+    facts: [
+      { label: 'Algorithms', value: 'HS256, HS384, HS512' },
+      { label: 'Crypto engine', value: 'Web Crypto API' },
+      { label: 'Secret uploads', value: 'Zero' },
+    ],
+    steps: [
+      {
+        title: 'Edit the JSON claims payload',
+        body: 'Set standard registered claims such as `sub`, `iss`, `aud`, `iat` and `exp`, plus any custom role or tenant fields your API expects.',
+      },
+      {
+        title: 'Enter your HMAC signing secret and algorithm',
+        body: 'Pick HS256, HS384 or HS512 and paste the local development or staging secret your backend verifies against.',
+      },
+      {
+        title: 'Copy the signed token',
+        body: 'The compact three-part JWT updates immediately. Paste it into an Authorization Bearer header, cURL request, or integration test.',
+      },
+    ],
+    cases: [
+      {
+        title: 'Testing protected API endpoints locally',
+        body: 'When your auth provider is mocked or offline during local development, minting a valid HS256 token with custom roles lets you test middleware in seconds.',
+      },
+      {
+        title: 'Reproducing expired-token edge cases',
+        body: 'Set `exp` to a past Unix timestamp to verify that your backend rejects expired tokens cleanly with HTTP 401 instead of throwing an unhandled error.',
+      },
+      {
+        title: 'Verifying claims with the JWT Decoder',
+        body: 'Generate a token here and inspect its decoded header and timestamps side by side in the JWT Decoder to confirm claim formatting.',
+      },
+    ],
+    notes: [
+      {
+        title: 'Signing is not encryption',
+        body: 'The header and payload of a JWS token are Base64URL-encoded, not encrypted. Anyone who holds the token can read the claims; the HMAC signature only proves integrity.',
+      },
+      {
+        title: 'Use a strong secret in production',
+        body: 'For HS256, RFC 7518 recommends a key of at least 256 bits (32 random bytes). Short dictionary strings can be brute-forced offline from a single captured token.',
+      },
+    ],
+    why: {
+      title: 'Why sign test JWTs in the browser instead of on a server',
+      body: 'Pasting an HMAC signing key into a server-side web tool hands over the ability to forge tokens for that environment. Computing the HMAC with `crypto.subtle.sign` keeps the key strictly in browser memory.',
+      points: [
+        'Uses hardware-accelerated native Web Crypto (SubtleCrypto) HMAC signing.',
+        'Supports HS256, HS384 and HS512 with RFC 7515 Base64URL encoding.',
+        'Never logs, stores or transmits your secret key or claims.',
+      ],
+    },
+    faq: [
+      {
+        q: 'Is my HMAC secret sent to a server?',
+        a: 'No. Signing uses window.crypto.subtle directly inside your browser tab, with zero network requests.',
+      },
+      {
+        q: 'Which JWT algorithms are supported?',
+        a: 'This tool supports the three standard symmetric HMAC algorithms: HS256 (SHA-256), HS384 (SHA-384) and HS512 (SHA-512).',
+      },
+      {
+        q: 'Can I use these tokens with standard JWT libraries like jsonwebtoken or PyJWT?',
+        a: 'Yes. The output follows RFC 7519 and RFC 7515 exactly, so any compliant verifier using the same secret and algorithm will validate the signature.',
+      },
+      {
+        q: 'What format should iat and exp claims use?',
+        a: 'JWT numeric dates are Unix timestamps in seconds (not milliseconds). You can use the Unix Timestamp Converter to pick exact dates.',
+      },
+      {
+        q: 'Does a signed JWT hide my payload data?',
+        a: 'No. The signature prevents tampering, not reading. Never put passwords or sensitive secrets inside JWT claims.',
+      },
+    ],
+    related: ['jwt-decoder', 'hash-generator', 'timestamp-converter', 'base64-encoder'],
+    updated: '2026-12-03',
+  },
 ];

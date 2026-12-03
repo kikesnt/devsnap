@@ -1,0 +1,118 @@
+---
+import type { ToolDef } from '../../data/types';
+
+interface Props {
+  tool: ToolDef;
+}
+
+const { tool } = Astro.props;
+---
+
+<div class="tool" data-tool="jwt-generator">
+  <div class="tool-head">
+    <span class="tool-dot" aria-hidden="true"></span>
+    <strong>{tool.name}</strong>
+    <span>Signed locally via Web Crypto API — your secret never leaves this tab.</span>
+  </div>
+  <div class="tool-body">
+    <div id="jwtg-status" class="status" role="status"></div>
+
+    <div class="field">
+      <label for="jwtg-payload">Payload (JSON)</label>
+      <textarea id="jwtg-payload" class="short" spellcheck="false"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="jwtg-secret">HMAC Secret</label>
+      <input id="jwtg-secret" type="text" value="devsnap-local-test-secret" spellcheck="false" />
+    </div>
+
+    <div class="tool-actions">
+      <select id="jwtg-alg" aria-label="Signing algorithm">
+        <option value="HS256">HS256 (HMAC-SHA256)</option>
+        <option value="HS384">HS384 (HMAC-SHA384)</option>
+        <option value="HS512">HS512 (HMAC-SHA512)</option>
+      </select>
+      <button class="btn btn-primary" id="jwtg-sign" type="button">Sign JWT</button>
+      <button class="btn btn-secondary" id="jwtg-sample" type="button">Load sample</button>
+      <span class="tool-actions-spacer"></span>
+      <button class="btn btn-ghost" id="jwtg-copy" type="button">Copy token</button>
+    </div>
+
+    <div class="output">
+      <div class="output-label"><span>Signed JWT</span><span id="jwtg-stats"></span></div>
+      <div class="output-box" id="jwtg-output" data-placeholder="Your signed JWT appears here."></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { byId, setStatus, clearStatus, copyText, flashButton } from '../../lib/dom';
+  import { signJwt } from '../../lib/jwtgen';
+  import type { JwtAlg } from '../../lib/jwtgen';
+
+  const payloadEl = byId<HTMLTextAreaElement>('jwtg-payload');
+  const secretEl = byId<HTMLInputElement>('jwtg-secret');
+  const algEl = byId<HTMLSelectElement>('jwtg-alg');
+  const output = byId('jwtg-output');
+  const status = byId('jwtg-status');
+  const stats = byId('jwtg-stats');
+  const signBtn = byId<HTMLButtonElement>('jwtg-sign');
+  const sampleBtn = byId<HTMLButtonElement>('jwtg-sample');
+  const copyBtn = byId<HTMLButtonElement>('jwtg-copy');
+
+  function makeSample() {
+    const now = Math.floor(Date.now() / 1000);
+    return JSON.stringify(
+      { sub: 'usr_12345', role: 'admin', iat: now, exp: now + 3600 },
+      null,
+      2
+    );
+  }
+
+  async function run() {
+    const raw = (payloadEl?.value ?? '').trim();
+    const secret = secretEl?.value ?? '';
+    if (!raw) {
+      if (output) output.textContent = '';
+      clearStatus(status);
+      if (stats) stats.textContent = '';
+      return;
+    }
+    if (!secret) {
+      setStatus(status, 'Enter a secret key to sign the token.', 'error');
+      return;
+    }
+    try {
+      const payload = JSON.parse(raw);
+      if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) {
+        setStatus(status, 'JWT payload must be a JSON object.', 'error');
+        return;
+      }
+      const alg = (algEl?.value ?? 'HS256') as JwtAlg;
+      const token = await signJwt(payload, secret, alg);
+      if (output) output.textContent = token;
+      clearStatus(status);
+      if (stats) stats.textContent = `${alg} · ${token.length} chars`;
+    } catch (err) {
+      setStatus(status, `Invalid JSON payload: ${(err as Error).message}`, 'error');
+    }
+  }
+
+  if (payloadEl && !payloadEl.value) payloadEl.value = makeSample();
+  run();
+
+  payloadEl?.addEventListener('input', run);
+  secretEl?.addEventListener('input', run);
+  algEl?.addEventListener('change', run);
+  signBtn?.addEventListener('click', run);
+  sampleBtn?.addEventListener('click', () => {
+    if (payloadEl) payloadEl.value = makeSample();
+    run();
+  });
+  copyBtn?.addEventListener('click', async () => {
+    if (output?.textContent && (await copyText(output.textContent))) {
+      flashButton(copyBtn, 'Copied');
+    }
+  });
+</script>

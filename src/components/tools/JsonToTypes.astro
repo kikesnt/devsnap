@@ -1,0 +1,115 @@
+---
+import type { ToolDef } from '../../data/types';
+
+interface Props {
+  tool: ToolDef;
+}
+
+const { tool } = Astro.props;
+---
+
+<div class="tool" data-tool="json-to-types">
+  <div class="tool-head">
+    <span class="tool-dot" aria-hidden="true"></span>
+    <strong>{tool.name}</strong>
+    <span>Infers types locally — API payloads never leave your browser.</span>
+  </div>
+  <div class="tool-body">
+    <div id="jtt-status" class="status" role="status"></div>
+
+    <div class="field">
+      <label for="jtt-input">JSON sample</label>
+      <textarea id="jtt-input" class="short" spellcheck="false"></textarea>
+    </div>
+
+    <div class="tool-actions">
+      <select id="jtt-target" aria-label="Target language"></select>
+      <input
+        id="jtt-root"
+        type="text"
+        value="ApiResponse"
+        aria-label="Root type name"
+        style="max-width: 170px;"
+      />
+      <button class="btn btn-primary" id="jtt-run" type="button">Generate</button>
+      <button class="btn btn-secondary" id="jtt-sample" type="button">Load sample</button>
+      <span class="tool-actions-spacer"></span>
+      <button class="btn btn-ghost" id="jtt-copy" type="button">Copy output</button>
+    </div>
+
+    <div class="output">
+      <div class="output-label"><span>Generated types</span><span id="jtt-stats"></span></div>
+      <div class="output-box" id="jtt-output" data-placeholder="Paste a JSON payload to generate types."></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { byId, setStatus, clearStatus, copyText, flashButton } from '../../lib/dom';
+  import { jsonToTypes, typeTargets } from '../../lib/jsontypes';
+  import type { TypeTarget } from '../../lib/jsontypes';
+
+  const input = byId<HTMLTextAreaElement>('jtt-input');
+  const output = byId('jtt-output');
+  const status = byId('jtt-status');
+  const stats = byId('jtt-stats');
+  const targetSelect = byId<HTMLSelectElement>('jtt-target');
+  const rootInput = byId<HTMLInputElement>('jtt-root');
+  const runBtn = byId<HTMLButtonElement>('jtt-run');
+  const sampleBtn = byId<HTMLButtonElement>('jtt-sample');
+  const copyBtn = byId<HTMLButtonElement>('jtt-copy');
+
+  const SAMPLE = JSON.stringify(
+    {
+      id: 'ord_98421',
+      status: 'paid',
+      totalCents: 4900,
+      customer: { id: 102, email: 'dev@example.com', verified: true },
+      items: [{ sku: 'PRO-YEAR', qty: 1, price: 49.0 }],
+    },
+    null,
+    2
+  );
+
+  for (const t of typeTargets) {
+    const opt = document.createElement('option');
+    opt.value = t.id;
+    opt.textContent = t.label;
+    targetSelect?.appendChild(opt);
+  }
+
+  function run() {
+    const raw = (input?.value ?? '').trim();
+    if (!raw) {
+      if (output) output.textContent = '';
+      clearStatus(status);
+      if (stats) stats.textContent = '';
+      return;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      const target = (targetSelect?.value ?? 'typescript') as TypeTarget;
+      const rootName = rootInput?.value.trim() || 'Root';
+      const code = jsonToTypes(parsed, target, rootName);
+      if (output) output.textContent = code;
+      clearStatus(status);
+      if (stats) stats.textContent = `${code.split('\n').length} lines`;
+    } catch (err) {
+      setStatus(status, `Invalid JSON: ${(err as Error).message}`, 'error');
+    }
+  }
+
+  input?.addEventListener('input', run);
+  targetSelect?.addEventListener('change', run);
+  rootInput?.addEventListener('input', run);
+  runBtn?.addEventListener('click', run);
+  sampleBtn?.addEventListener('click', () => {
+    if (input) input.value = SAMPLE;
+    run();
+  });
+  copyBtn?.addEventListener('click', async () => {
+    if (output?.textContent && (await copyText(output.textContent))) {
+      flashButton(copyBtn, 'Copied');
+    }
+  });
+</script>

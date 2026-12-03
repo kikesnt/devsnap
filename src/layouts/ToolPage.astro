@@ -6,6 +6,7 @@ import ToolTelemetry from '../components/ToolTelemetry.astro';
 import ToolIcon from '../components/ToolIcon.astro';
 import { SITE, AD_SLOTS } from '../config';
 import { resolveRelated } from '../data/tools';
+import { esToolMap } from '../data/es-tools';
 import { allGuides } from '../data/guides';
 import { truncate } from '../lib/format';
 import benchmarks from '../data/benchmarks.json';
@@ -79,6 +80,14 @@ const faqPage = {
 };
 
 const schemas = [webApplication, faqPage, breadcrumbs];
+const hasEsVersion = esToolMap.has(tool.slug);
+const alternates = hasEsVersion
+  ? [
+      { hreflang: 'en', href: `${SITE.domain}${canonicalPath}` },
+      { hreflang: 'es', href: `${SITE.domain}/es/herramientas/${tool.slug}/` },
+      { hreflang: 'x-default', href: `${SITE.domain}${canonicalPath}` },
+    ]
+  : [];
 
 ---
 
@@ -88,6 +97,7 @@ const schemas = [webApplication, faqPage, breadcrumbs];
   canonicalPath={canonicalPath}
   ogImage={ogImage}
   ogType="article"
+  alternates={alternates}
   schemas={schemas}
 >
   <div class="wrap">
@@ -145,18 +155,79 @@ const schemas = [webApplication, faqPage, breadcrumbs];
                   )}
                   <AdSlot slot={AD_SLOTS.belowTool} />
                   <ToolTelemetry />
+                  <div class="share-hash-row">
+                    <button type="button" class="btn btn-ghost btn-sm" id="ds-share-hash">
+                      Copy private share link (#hash)
+                    </button>
+                    <span class="share-hash-note" id="ds-share-note">
+                      State stays in the URL fragment — never sent to a server.
+                    </span>
+                  </div>
                   <script is:inline>
                     (function () {
+                      function toB64Url(str) {
+                        var bytes = new TextEncoder().encode(str);
+                        var bin = '';
+                        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                      }
+                      function fromB64Url(b64) {
+                        var norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+                        while (norm.length % 4) norm += '=';
+                        var bin = atob(norm);
+                        var bytes = new Uint8Array(bin.length);
+                        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                        return new TextDecoder().decode(bytes);
+                      }
+                      function getTarget() {
+                        return document.querySelector('.tool textarea, .tool-box textarea, .tool input[type="text"], .tool-box input[type="text"]');
+                      }
                       try {
-                        var payload = sessionStorage.getItem('devsnap-prefill');
-                        if (!payload) return;
-                        sessionStorage.removeItem('devsnap-prefill');
-                        var target = document.querySelector('.tool-box textarea, .tool-box input[type="text"]');
-                        if (!target) return;
-                        target.value = payload;
-                        target.dispatchEvent(new Event('input', { bubbles: true }));
-                        target.dispatchEvent(new Event('change', { bubbles: true }));
+                        var payload = null;
+                        if (window.location.hash && window.location.hash.indexOf('#d=') === 0) {
+                          payload = fromB64Url(window.location.hash.slice(3));
+                        } else {
+                          payload = sessionStorage.getItem('devsnap-prefill');
+                          if (payload) sessionStorage.removeItem('devsnap-prefill');
+                        }
+                        if (payload) {
+                          var target = getTarget();
+                          if (target) {
+                            target.value = payload;
+                            target.dispatchEvent(new Event('input', { bubbles: true }));
+                            target.dispatchEvent(new Event('change', { bubbles: true }));
+                          }
+                        }
                       } catch (e) {}
+
+                      var btn = document.getElementById('ds-share-hash');
+                      var note = document.getElementById('ds-share-note');
+                      if (btn && note) {
+                        btn.addEventListener('click', function () {
+                          var target = getTarget();
+                          var val = target && target.value ? target.value : '';
+                          if (!val) {
+                            note.textContent = 'Paste some input first to generate a share link.';
+                            return;
+                          }
+                          if (val.length > 16000) {
+                            note.textContent = 'Input is too large for a URL fragment (> 16 KB).';
+                            return;
+                          }
+                          var url = window.location.origin + window.location.pathname + '#d=' + toB64Url(val);
+                          if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(url).then(function () {
+                              note.textContent = 'Private share link copied to clipboard.';
+                            }).catch(function () {
+                              window.location.hash = 'd=' + toB64Url(val);
+                              note.textContent = 'Link placed in the address bar.';
+                            });
+                          } else {
+                            window.location.hash = 'd=' + toB64Url(val);
+                            note.textContent = 'Link placed in the address bar.';
+                          }
+                        });
+                      }
                     })();
                   </script>
                 </div>

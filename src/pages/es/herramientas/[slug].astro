@@ -1,0 +1,145 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ToolWidget from '../../../components/ToolWidget.astro';
+import ToolTelemetry from '../../../components/ToolTelemetry.astro';
+import { SITE } from '../../../config';
+import { tools } from '../../../data/tools';
+import { esTools } from '../../../data/es-tools';
+import type { EsToolCopy } from '../../../data/es-tools';
+import type { ToolDef } from '../../../data/types';
+
+export function getStaticPaths() {
+  return esTools
+    .map((es) => {
+      const tool = tools.find((t) => t.slug === es.slug);
+      return tool ? { params: { slug: es.slug }, props: { es, tool } } : null;
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+}
+
+interface Props {
+  es: EsToolCopy;
+  tool: ToolDef;
+}
+
+const { es, tool } = Astro.props;
+const canonicalPath = `/es/herramientas/${es.slug}/`;
+const enPath = `/tools/${es.slug}/`;
+
+const alternates = [
+  { hreflang: 'es', href: `${SITE.domain}${canonicalPath}` },
+  { hreflang: 'en', href: `${SITE.domain}${enPath}` },
+  { hreflang: 'x-default', href: `${SITE.domain}${enPath}` },
+];
+
+const otherEs = esTools.filter((item) => item.slug !== es.slug).slice(0, 6);
+
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio (ES)', item: `${SITE.domain}/es/` },
+    { '@type': 'ListItem', position: 2, name: es.name, item: `${SITE.domain}${canonicalPath}` },
+  ],
+};
+
+const webApplication = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: es.name,
+  url: `${SITE.domain}${canonicalPath}`,
+  inLanguage: 'es',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  description: es.description,
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  publisher: { '@type': 'Organization', name: SITE.publisher, url: SITE.domain },
+};
+
+const faqPage = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: es.faq.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<Base
+  title={es.title}
+  description={es.description}
+  canonicalPath={canonicalPath}
+  ogImage={`/og/${tool.slug}.png`}
+  lang="es"
+  locale="es_ES"
+  alternates={alternates}
+  schemas={[webApplication, faqPage, breadcrumbs]}
+>
+  <div class="wrap">
+    <ol class="crumbs">
+      <li><a href="/es/">Inicio (ES)</a></li>
+      <li>{es.name}</li>
+    </ol>
+  </div>
+
+  <div class="wrap">
+    <div class="layout-split">
+      <article>
+        <header class="tool-hero">
+          <h1>{es.h1}</h1>
+          <p class="lede">{es.lede}</p>
+        </header>
+
+        <div class="mt-3">
+          <ToolWidget tool={tool} />
+          <ToolTelemetry />
+        </div>
+
+        <section id="como-usar">
+          <h2>Cómo usar esta herramienta</h2>
+          <ol class="steps">
+            {es.steps.map((step) => (
+              <li>
+                <b>{step.title}</b>
+                {step.body}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="preguntas-frecuentes">
+          <h2>Preguntas frecuentes</h2>
+          <div class="faq-list">
+            {es.faq.map((item) => (
+              <details class="faq" open>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </article>
+
+      <aside class="side">
+        <div class="card">
+          <h3 style="margin-top:0">Otras herramientas en español</h3>
+          <ul class="side-list">
+            {otherEs.map((item) => (
+              <li>
+                <a href={`/es/herramientas/${item.slug}/`}>{item.name}</a>
+              </li>
+            ))}
+          </ul>
+          <hr />
+          <p class="muted" style="font-size:0.84rem;margin:0">
+            También disponible en inglés:{' '}
+            <a href={enPath}>{tool.name}</a>
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>

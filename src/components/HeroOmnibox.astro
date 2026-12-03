@@ -74,6 +74,15 @@
       };
     }
 
+    // docker run command
+    if (/^docker\s+(container\s+)?run\b/i.test(s)) {
+      return {
+        label: 'Detected: docker run command',
+        toolName: 'Convert to Compose',
+        href: '/tools/docker-to-compose/',
+      };
+    }
+
     // cURL command
     if (/^curl\s+/i.test(s)) {
       return {

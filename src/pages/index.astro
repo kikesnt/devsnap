@@ -64,6 +64,11 @@ const toolListSchema = {
   description={SITE.description}
   canonicalPath="/"
   ogImage="/og/default.png"
+  alternates={[
+    { hreflang: 'en', href: `${SITE.domain}/` },
+    { hreflang: 'es', href: `${SITE.domain}/es/` },
+    { hreflang: 'x-default', href: `${SITE.domain}/` },
+  ]}
   schemas={[organizationSchema, websiteSchema, toolListSchema]}
 >
   <section class="hero">

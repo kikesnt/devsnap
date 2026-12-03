@@ -1,0 +1,93 @@
+---
+import type { ToolDef } from '../../data/types';
+
+interface Props {
+  tool: ToolDef;
+}
+
+const { tool } = Astro.props;
+---
+
+<div class="tool" data-tool="docker-to-compose">
+  <div class="tool-head">
+    <span class="tool-dot" aria-hidden="true"></span>
+    <strong>{tool.name}</strong>
+    <span>Env vars and secrets in your docker run command stay local.</span>
+  </div>
+  <div class="tool-body">
+    <div id="dtc-status" class="status" role="status"></div>
+
+    <div class="field">
+      <label for="dtc-input">docker run command</label>
+      <textarea id="dtc-input" class="short" spellcheck="false"></textarea>
+    </div>
+
+    <div class="tool-actions">
+      <button class="btn btn-primary" id="dtc-convert" type="button">Convert to Compose</button>
+      <button class="btn btn-secondary" id="dtc-sample" type="button">Load sample</button>
+      <span class="tool-actions-spacer"></span>
+      <button class="btn btn-ghost" id="dtc-copy" type="button">Copy YAML</button>
+    </div>
+
+    <div class="output">
+      <div class="output-label"><span>docker-compose.yml</span><span id="dtc-stats"></span></div>
+      <div class="output-box" id="dtc-output" data-placeholder="Your docker-compose.yml will appear here."></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { byId, setStatus, clearStatus, copyText, flashButton } from '../../lib/dom';
+  import { dockerRunToCompose } from '../../lib/dockercompose';
+
+  const input = byId<HTMLTextAreaElement>('dtc-input');
+  const output = byId('dtc-output');
+  const status = byId('dtc-status');
+  const stats = byId('dtc-stats');
+  const convertBtn = byId<HTMLButtonElement>('dtc-convert');
+  const sampleBtn = byId<HTMLButtonElement>('dtc-sample');
+  const copyBtn = byId<HTMLButtonElement>('dtc-copy');
+
+  const SAMPLE = `docker run -d \\
+  --name postgres-dev \\
+  --restart unless-stopped \\
+  -p 5432:5432 \\
+  -e POSTGRES_USER=app \\
+  -e POSTGRES_PASSWORD=localdev \\
+  -v pgdata:/var/lib/postgresql/data \\
+  postgres:16-alpine`;
+
+  function run() {
+    const raw = (input?.value ?? '').trim();
+    if (!raw) {
+      if (output) output.textContent = '';
+      clearStatus(status);
+      if (stats) stats.textContent = '';
+      return;
+    }
+    try {
+      const res = dockerRunToCompose(raw);
+      if (output) output.textContent = res.yaml;
+      if (res.warnings.length > 0) {
+        setStatus(status, res.warnings.join(' · '), 'info');
+      } else {
+        clearStatus(status);
+      }
+      if (stats) stats.textContent = `service: ${res.serviceName}`;
+    } catch (err) {
+      setStatus(status, (err as Error).message, 'error');
+    }
+  }
+
+  input?.addEventListener('input', run);
+  convertBtn?.addEventListener('click', run);
+  sampleBtn?.addEventListener('click', () => {
+    if (input) input.value = SAMPLE;
+    run();
+  });
+  copyBtn?.addEventListener('click', async () => {
+    if (output?.textContent && (await copyText(output.textContent))) {
+      flashButton(copyBtn, 'Copied');
+    }
+  });
+</script>
