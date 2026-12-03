@@ -12,7 +12,7 @@ export const extraTools: ToolDef[] = [
     glyph: '{}',
     icon: 'wrench',
     category: 'Format & Validate',
-    title: 'JSON Repair — Fix Broken JSON Online',
+    title: 'Fix Invalid JSON Online — Repair Broken JSON',
     description:
       'Fix invalid JSON automatically. Recovers from trailing commas, single quotes, unquoted keys, comments, smart quotes, missing brackets and truncated responses.',
     h1: 'Fix broken JSON instead of hunting for the missing brace',
@@ -130,7 +130,7 @@ export const extraTools: ToolDef[] = [
     glyph: '✓',
     icon: 'checklist',
     category: 'Format & Validate',
-    title: 'JSON Schema Validator — Validate JSON',
+    title: 'JSON Schema Validator — Check JSON vs Schema',
     description:
       'Validate a JSON document against a JSON Schema and see every violation with its path, the expected type and the value it received. Runs in your browser.',
     h1: 'Validate a document against a schema, and see exactly what broke',
@@ -248,7 +248,7 @@ export const extraTools: ToolDef[] = [
     glyph: 'cURL',
     icon: 'curl',
     category: 'Developer Utilities',
-    title: 'cURL Converter — Convert cURL to Other Code',
+    title: 'Convert cURL to Fetch, Python, Go & Rust Online',
     description:
       'Convert a cURL command into fetch, JavaScript, Python requests, Go, PHP, Ruby, Rust or HTTPie, with headers, cookies and body handled correctly.',
     h1: 'Turn a cURL command into the language you actually write',
@@ -480,7 +480,7 @@ export const extraTools: ToolDef[] = [
     glyph: '.gi',
     icon: 'gitignore',
     category: 'Developer Utilities',
-    title: '.gitignore Generator — Build One for Your Stack',
+    title: '.gitignore Generator — Node, Python, Go & Rust',
     description:
       'Generate a .gitignore file for your stack, with sensible defaults, editor files, OS files and language-specific entries. Copy it in one click.',
     h1: 'A .gitignore for your stack, without the copy-paste archaeology',

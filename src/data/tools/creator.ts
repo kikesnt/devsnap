@@ -7,7 +7,7 @@ export const creatorTools: ToolDef[] = [
     glyph: '❯_',
     icon: 'terminal',
     category: 'Create & Share',
-    title: 'Code Snapshot — Turn Code Into a Shareable Image',
+    title: 'Code to Image Generator — Local Code Screenshots',
     description:
       'Turn a code snippet, diff, JSON payload or terminal output into a clean, shareable PNG image. Themes, accents, 2x export, no upload.',
     h1: 'Turn a snippet into an image worth posting',

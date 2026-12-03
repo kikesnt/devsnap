@@ -7,7 +7,7 @@ export const workflowTools: ToolDef[] = [
     glyph: '.env',
     icon: 'keyFile',
     category: 'Developer Utilities',
-    title: '.env Editor — Parse and Mask Environment Files',
+    title: '.env File Parser & Validator — Mask Secrets',
     description:
       'Parse a .env file, mask secret values, spot duplicates and invalid keys, and copy a shell-ready export block. Everything happens in your browser.',
     h1: 'Read a .env file without exposing the secrets in it',

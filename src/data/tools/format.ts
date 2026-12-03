@@ -7,7 +7,7 @@ export const formatTools: ToolDef[] = [
     glyph: '{}',
     icon: 'braces',
     category: 'Format & Validate',
-    title: 'JSON Formatter & Validator — Format JSON',
+    title: 'JSON Formatter & Validator — 100% Client-Side',
     description:
       'Format, validate and minify JSON in your browser. Catch syntax errors with the exact line and column, and nothing is uploaded.',
     h1: 'JSON formatter and validator that runs entirely in your browser',
