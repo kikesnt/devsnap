@@ -145,6 +145,20 @@ const schemas = [webApplication, faqPage, breadcrumbs];
                   )}
                   <AdSlot slot={AD_SLOTS.belowTool} />
                   <ToolTelemetry />
+                  <script is:inline>
+                    (function () {
+                      try {
+                        var payload = sessionStorage.getItem('devsnap-prefill');
+                        if (!payload) return;
+                        sessionStorage.removeItem('devsnap-prefill');
+                        var target = document.querySelector('.tool-box textarea, .tool-box input[type="text"]');
+                        if (!target) return;
+                        target.value = payload;
+                        target.dispatchEvent(new Event('input', { bubbles: true }));
+                        target.dispatchEvent(new Event('change', { bubbles: true }));
+                      } catch (e) {}
+                    })();
+                  </script>
                 </div>
               );
             }

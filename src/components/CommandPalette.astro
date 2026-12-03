@@ -1,0 +1,207 @@
+---
+import { tools } from '../data/tools';
+import { allGuides } from '../data/guides';
+
+interface SearchEntry {
+  kind: 'Tool' | 'Guide';
+  title: string;
+  subtitle: string;
+  href: string;
+  terms: string;
+}
+
+const entries: SearchEntry[] = [
+  ...tools.map((t) => ({
+    kind: 'Tool' as const,
+    title: t.name,
+    subtitle: t.category,
+    href: `/tools/${t.slug}/`,
+    terms: `${t.name} ${t.slug} ${t.category} ${t.keywords.join(' ')}`.toLowerCase(),
+  })),
+  ...allGuides.map((g) => ({
+    kind: 'Guide' as const,
+    title: g.title,
+    subtitle: g.readingTime,
+    href: `/guides/${g.slug}/`,
+    terms: `${g.title} ${g.slug} ${g.description}`.toLowerCase(),
+  })),
+];
+---
+
+<button
+  type="button"
+  class="cmdk-trigger"
+  id="cmdk-trigger"
+  aria-label="Search tools and guides"
+  aria-haspopup="dialog"
+>
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+    <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+  </svg>
+  <span class="cmdk-trigger-label">Search tools…</span>
+  <kbd class="cmdk-kbd">⌘K</kbd>
+</button>
+
+<div
+  class="cmdk-backdrop"
+  id="cmdk-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Quick switcher"
+  hidden
+>
+  <div class="cmdk-dialog">
+    <div class="cmdk-head">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+        <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <input
+        id="cmdk-input"
+        type="search"
+        aria-label="Search tools and guides"
+        placeholder="Jump to a tool or guide (e.g. json, curl, jwt, cron)…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <kbd class="cmdk-kbd">ESC</kbd>
+    </div>
+    <ul class="cmdk-list" id="cmdk-list" role="listbox"></ul>
+    <div class="cmdk-foot">
+      <span><kbd>↑↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span>100% client-side</span>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="cmdk-data" set:html={JSON.stringify(entries)} />
+
+<script>
+  interface SearchEntry {
+    kind: 'Tool' | 'Guide';
+    title: string;
+    subtitle: string;
+    href: string;
+    terms: string;
+  }
+
+  const trigger = document.getElementById('cmdk-trigger');
+  const backdrop = document.getElementById('cmdk-backdrop');
+  const input = document.getElementById('cmdk-input') as HTMLInputElement | null;
+  const list = document.getElementById('cmdk-list');
+  const dataEl = document.getElementById('cmdk-data');
+
+  if (trigger && backdrop && input && list && dataEl) {
+    const entries: SearchEntry[] = JSON.parse(dataEl.textContent || '[]');
+    let filtered: SearchEntry[] = entries.slice(0, 10);
+    let activeIndex = 0;
+
+    const render = () => {
+      list.innerHTML = '';
+      if (filtered.length === 0) {
+        const empty = document.createElement('li');
+        empty.className = 'cmdk-empty';
+        empty.textContent = 'No matching tools or guides.';
+        list.appendChild(empty);
+        return;
+      }
+      filtered.forEach((item, idx) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = item.href;
+        a.className = idx === activeIndex ? 'cmdk-item is-active' : 'cmdk-item';
+        a.setAttribute('role', 'option');
+        a.setAttribute('aria-selected', idx === activeIndex ? 'true' : 'false');
+
+        const left = document.createElement('span');
+        left.className = 'cmdk-item-title';
+        left.textContent = item.title;
+
+        const right = document.createElement('span');
+        right.className = 'cmdk-item-meta';
+        right.textContent = `${item.kind} · ${item.subtitle}`;
+
+        a.append(left, right);
+        a.addEventListener('mouseenter', () => {
+          activeIndex = idx;
+          updateActive();
+        });
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+    };
+
+    const updateActive = () => {
+      const items = list.querySelectorAll('.cmdk-item');
+      items.forEach((el, idx) => {
+        const isActive = idx === activeIndex;
+        el.classList.toggle('is-active', isActive);
+        el.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        if (isActive) el.scrollIntoView({ block: 'nearest' });
+      });
+    };
+
+    const open = () => {
+      backdrop.hidden = false;
+      input.value = '';
+      filtered = entries.slice(0, 10);
+      activeIndex = 0;
+      render();
+      requestAnimationFrame(() => input.focus());
+    };
+
+    const close = () => {
+      backdrop.hidden = true;
+    };
+
+    trigger.addEventListener('click', open);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) close();
+    });
+
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      if (!q) {
+        filtered = entries.slice(0, 10);
+      } else {
+        const tokens = q.split(/\s+/);
+        filtered = entries
+          .filter((item) => tokens.every((tok) => item.terms.includes(tok)))
+          .slice(0, 12);
+      }
+      activeIndex = 0;
+      render();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (backdrop.hidden) open();
+        else close();
+        return;
+      }
+      if (backdrop.hidden) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (filtered.length > 0) {
+          activeIndex = (activeIndex + 1) % filtered.length;
+          updateActive();
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (filtered.length > 0) {
+          activeIndex = (activeIndex - 1 + filtered.length) % filtered.length;
+          updateActive();
+        }
+      } else if (e.key === 'Enter' && filtered[activeIndex]) {
+        e.preventDefault();
+        window.location.href = filtered[activeIndex].href;
+      }
+    });
+  }
+</script>

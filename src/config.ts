@@ -76,7 +76,7 @@ export const SITE = {
     'Free developer tools that run in your browser. Format JSON, test regexes, decode JWTs, build crons and turn code into shareable images. No upload, no sign-up.',
   locale: 'en_US',
   lang: 'en',
-  themeColor: '#4f46e5',
+  themeColor: '#059669',
   contactEmail: withFallback(env.PUBLIC_CONTACT_EMAIL, 'hello@devsnap.cc'),
   /** Publisher name shown in the footer and on the trust pages. */
   publisher: withFallback(env.PUBLIC_PUBLISHER_NAME, 'DevSnap'),

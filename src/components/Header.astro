@@ -1,6 +1,7 @@
 ---
 import { SITE } from '../config';
 import ThemeToggle from './ThemeToggle.astro';
+import CommandPalette from './CommandPalette.astro';
 
 const nav = [
   { href: '/tools/', label: 'All tools' },
@@ -27,7 +28,7 @@ const path = Astro.url.pathname;
         ))
       }
     </nav>
-    <a class="header-cta" href="/tools/">Open the toolbox</a>
+    <CommandPalette />
     <ThemeToggle />
   </div>
 </header>

@@ -1,0 +1,218 @@
+---
+/**
+ * Smart Paste Omnibox for the homepage hero.
+ *
+ * Visitors paste any developer data (JWT, broken JSON, valid JSON, cURL,
+ * cron expression, Unix timestamp, .env, SQL, XML, URL) and the detector
+ * routes straight to the matching tool with the payload pre-filled via
+ * sessionStorage. Runs 100% locally in < 1 ms.
+ */
+---
+
+<div class="omnibox" id="hero-omnibox">
+  <div class="omnibox-bar">
+    <span class="omnibox-prompt" aria-hidden="true">&gt;_</span>
+    <textarea
+      id="omnibox-input"
+      rows="2"
+      placeholder="Smart Paste — drop a JWT, broken JSON, cURL, cron, .env or timestamp…"
+      spellcheck="false"
+      aria-label="Smart paste developer data to auto-detect the right tool"
+    ></textarea>
+    <a class="btn btn-primary omnibox-go" id="omnibox-go" href="/tools/snapshot/">
+      <span id="omnibox-go-label">Open Snapshot</span>
+      <span aria-hidden="true">↵</span>
+    </a>
+  </div>
+
+  <div class="omnibox-meta">
+    <span class="omnibox-status" id="omnibox-status">
+      Auto-detects format locally · 0 bytes uploaded
+    </span>
+    <div class="omnibox-chips" aria-label="Try an example">
+      <span class="omnibox-chips-label">Try:</span>
+      <button type="button" class="omnibox-chip" data-sample="broken-json">Broken JSON</button>
+      <button type="button" class="omnibox-chip" data-sample="jwt">JWT</button>
+      <button type="button" class="omnibox-chip" data-sample="curl">cURL</button>
+      <button type="button" class="omnibox-chip" data-sample="cron">Cron</button>
+      <button type="button" class="omnibox-chip" data-sample="timestamp">Timestamp</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface MatchResult {
+    label: string;
+    toolName: string;
+    href: string;
+  }
+
+  const SAMPLES: Record<string, string> = {
+    'broken-json': "{ name: 'DevSnap', local: true, tools: 34, }",
+    jwt: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZXZzbmFwIiwicm9sZSI6ImVuZ2luZWVyIiwiaWF0IjoxNzMzMjUxMjAwfQ.signature',
+    curl: "curl -X POST https://api.example.com/v1/items -H 'Authorization: Bearer token123' -d '{\"ok\":true}'",
+    cron: '*/15 9-17 * * 1-5',
+    timestamp: '1764789600',
+  };
+
+  function detectFormat(raw: string): MatchResult {
+    const s = raw.trim();
+    if (!s) {
+      return {
+        label: 'Auto-detects format locally · 0 bytes uploaded',
+        toolName: 'Open Snapshot',
+        href: '/tools/snapshot/',
+      };
+    }
+
+    // JWT: three base64url segments starting with eyJ
+    if (/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/.test(s)) {
+      return {
+        label: 'Detected: JSON Web Token (JWT)',
+        toolName: 'Decode JWT',
+        href: '/tools/jwt-decoder/',
+      };
+    }
+
+    // cURL command
+    if (/^curl\s+/i.test(s)) {
+      return {
+        label: 'Detected: cURL command',
+        toolName: 'Convert cURL',
+        href: '/tools/curl-converter/',
+      };
+    }
+
+    // Unix timestamp (10 or 13 digits)
+    if (/^\d{10}(\d{3})?$/.test(s)) {
+      return {
+        label: 'Detected: Unix timestamp',
+        toolName: 'Convert Timestamp',
+        href: '/tools/timestamp-converter/',
+      };
+    }
+
+    // 5-field Cron expression
+    if (/^(\S+\s+){4}\S+$/.test(s) && /^[\d*/,\-?LW#A-Za-z\s]+$/.test(s) && /[\d*]/.test(s)) {
+      return {
+        label: 'Detected: Cron schedule expression',
+        toolName: 'Explain Cron',
+        href: '/tools/cron-builder/',
+      };
+    }
+
+    // JSON (valid vs broken)
+    if (s.startsWith('{') || s.startsWith('[')) {
+      try {
+        JSON.parse(s);
+        return {
+          label: 'Detected: Valid JSON payload',
+          toolName: 'Format JSON',
+          href: '/tools/json-formatter/',
+        };
+      } catch {
+        return {
+          label: 'Detected: Broken / malformed JSON',
+          toolName: 'Repair JSON',
+          href: '/tools/json-repair/',
+        };
+      }
+    }
+
+    // SQL query
+    if (/^(SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|WITH)\b/i.test(s)) {
+      return {
+        label: 'Detected: SQL query',
+        toolName: 'Format SQL',
+        href: '/tools/sql-formatter/',
+      };
+    }
+
+    // XML / HTML
+    if (/^<\??[a-zA-Z][\s\S]*>$/.test(s)) {
+      return {
+        label: 'Detected: XML / markup',
+        toolName: 'Format XML',
+        href: '/tools/xml-formatter/',
+      };
+    }
+
+    // .env file
+    if (/^[A-Z0-9_]{2,}=.+$/m.test(s)) {
+      return {
+        label: 'Detected: .env environment variables',
+        toolName: 'Parse .env',
+        href: '/tools/dotenv-editor/',
+      };
+    }
+
+    // URL with query string
+    if (/^https?:\/\/\S+/.test(s)) {
+      return {
+        label: 'Detected: URL / query string',
+        toolName: 'Parse URL',
+        href: '/tools/url-encoder/',
+      };
+    }
+
+    return {
+      label: 'Ready to turn into a clean 2x code screenshot',
+      toolName: 'Open Snapshot',
+      href: '/tools/snapshot/',
+    };
+  }
+
+  const input = document.getElementById('omnibox-input') as HTMLTextAreaElement | null;
+  const goBtn = document.getElementById('omnibox-go') as HTMLAnchorElement | null;
+  const goLabel = document.getElementById('omnibox-go-label');
+  const statusEl = document.getElementById('omnibox-status');
+  const chips = document.querySelectorAll<HTMLButtonElement>('.omnibox-chip');
+
+  if (input && goBtn && goLabel && statusEl) {
+    let current = detectFormat('');
+
+    const sync = () => {
+      current = detectFormat(input.value);
+      statusEl.textContent = current.label;
+      statusEl.classList.toggle('is-detected', input.value.trim().length > 0);
+      goLabel.textContent = current.toolName;
+      goBtn.href = current.href;
+    };
+
+    const launch = () => {
+      const val = input.value.trim();
+      if (val) {
+        try {
+          sessionStorage.setItem('devsnap-prefill', val);
+        } catch {
+          // Ignore storage errors in private mode
+        }
+      }
+      window.location.href = current.href;
+    };
+
+    input.addEventListener('input', sync);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        launch();
+      }
+    });
+
+    goBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      launch();
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const key = chip.dataset.sample ?? '';
+        if (SAMPLES[key]) {
+          input.value = SAMPLES[key];
+          sync();
+          input.focus();
+        }
+      });
+    });
+  }
+</script>

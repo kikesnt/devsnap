@@ -248,7 +248,7 @@ export const extraTools: ToolDef[] = [
     glyph: 'cURL',
     icon: 'curl',
     category: 'Developer Utilities',
-    title: 'Convert cURL to Fetch, Python, Go & Rust Online',
+    title: 'Convert cURL to Fetch, Python, Go, Rust Online',
     description:
       'Convert a cURL command into fetch, JavaScript, Python requests, Go, PHP, Ruby, Rust or HTTPie, with headers, cookies and body handled correctly.',
     h1: 'Turn a cURL command into the language you actually write',

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ToolIcon from '../components/ToolIcon.astro';
 import HeroScene from '../components/HeroScene.astro';
+import HeroOmnibox from '../components/HeroOmnibox.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { SITE, AD_SLOTS } from '../config';
 import { tools, toolsByCategory } from '../data/tools';
@@ -68,15 +69,20 @@ const toolListSchema = {
   <section class="hero">
     <HeroScene />
     <div class="wrap">
+      <div class="hero-badge">
+        <span class="hero-badge-dot" aria-hidden="true"></span>
+        <span>100% browser-side · 0 bytes uploaded · 34 tools</span>
+      </div>
       <h1>The developer toolbox that never sees your code.</h1>
       <p class="lede">
-        {tools.length} free tools for formatting, converting, inspecting and sharing
-        developer data. Every one of them runs entirely in your browser — no account,
-        no upload, no tracking cookie, and nothing you paste is ever transmitted.
+        {tools.length} free tools for formatting, repairing, converting and sharing
+        developer data. Paste anything below to auto-detect the right tool, or press
+        <kbd>⌘K</kbd> anywhere to jump straight in.
       </p>
+      <HeroOmnibox />
       <div class="hero-actions">
-        <a class="btn btn-primary" href="/tools/snapshot/">Turn code into a shareable image</a>
-        <a class="btn btn-secondary" href="/tools/">Browse all {tools.length} tools</a>
+        <a class="btn btn-secondary" href="/tools/snapshot/">Code to Image</a>
+        <a class="btn btn-ghost" href="/tools/">Browse all {tools.length} tools</a>
       </div>
       <div class="pill-row">
         <span class="pill">
